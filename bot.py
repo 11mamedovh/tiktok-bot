@@ -4,9 +4,10 @@ import threading
 from http.server import BaseHTTPRequestHandler, HTTPServer
 import requests
 
-BOT_TOKEN = os.environ.get("BOT_TOKEN", "")
-CHAT_ID = os.environ.get("CHAT_ID", "")
+BOT_TOKEN = os.environ.get("BOT_TOKEN", "").strip()
+CHAT_ID = os.environ.get("CHAT_ID", "").strip()
 PORT = int(os.environ.get("PORT", "10000"))
+INTERVAL_SECONDS = 50
 
 
 class HealthHandler(BaseHTTPRequestHandler):
@@ -14,7 +15,7 @@ class HealthHandler(BaseHTTPRequestHandler):
         self.send_response(200)
         self.send_header("Content-type", "text/plain; charset=utf-8")
         self.end_headers()
-        self.wfile.write(b"OK")
+        self.wfile.write(b"ok")
 
     def log_message(self, format, *args):
         return
@@ -22,21 +23,33 @@ class HealthHandler(BaseHTTPRequestHandler):
 
 def start_http_server():
     server = HTTPServer(("0.0.0.0", PORT), HealthHandler)
+    print(f"HTTP server {PORT} portunda baslatildi.", flush=True)
     server.serve_forever()
 
 
 def send_telegram(text: str):
     if not BOT_TOKEN or not CHAT_ID:
+        print("HATA: BOT_TOKEN veya CHAT_ID bos!", flush=True)
         return
+
     url = f"https://api.telegram.org/bot{BOT_TOKEN}/sendMessage"
-    requests.post(url, json={"chat_id": CHAT_ID, "text": text}, timeout=15)
+    try:
+        resp = requests.post(
+            url,
+            json={"chat_id": CHAT_ID, "text": text},
+            timeout=15,
+        )
+        print(f"TG yaniti: {resp.status_code} | {resp.text}", flush=True)
+    except Exception as e:
+        print(f"TG istek hatasi: {e}", flush=True)
 
 
 def main():
     threading.Thread(target=start_http_server, daemon=True).start()
-    send_telegram("Bot işə düşdü və izləməyə başladı.")
+    send_telegram("Bot ise dustu ve izlemeye basladi.")
     while True:
-        time.sleep(50)
+        print("50 saniyelik dongu calisiyor...", flush=True)
+        time.sleep(INTERVAL_SECONDS)
 
 
 if __name__ == "__main__":
