@@ -35,17 +35,34 @@ def send_telegram(text: str):
 
     url = f"https://api.telegram.org/bot{BOT_TOKEN}/sendMessage"
     try:
-        r = requests.post(url, json={"chat_id": CHAT_ID, "text": text}, timeout=15)
+        r = requests.post(
+            url,
+            json={"chat_id": CHAT_ID, "text": text},
+            timeout=15,
+        )
         print(f"TG cavab: {r.status_code} | {r.text}", flush=True)
     except Exception as e:
         print(f"TG xeta: {e}", flush=True)
 
 
+def check_tiktok_chests():
+    # Bura daha sonra TikTok canlı yayın / sandıq yoxlama məntiqini əlavə edəcəyik
+    return None
+
+
 def main():
     threading.Thread(target=start_http_server, daemon=True).start()
-    send_telegram("Bot isə düşdü və 50 saniyəlik dövr başladı.")
+    send_telegram("Bot işə düşdü və 50 saniyəlik dövr başladı.")
+
+    say = 0
     while True:
-        print("50 saniyelik dovr isleyir...", flush=True)
+        say += 1
+        print(f"50 saniyelik dovr isleyir... (#{say})", flush=True)
+        chest_info = check_tiktok_chests()
+        if chest_info:
+            send_telegram(chest_info)
+        else:
+            send_telegram(f"Dövr #{say} aktivdir (50 san).")
         time.sleep(INTERVAL_SECONDS)
 
 
