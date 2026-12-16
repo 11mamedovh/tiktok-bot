@@ -36,7 +36,7 @@ def main():
     threading.Thread(target=start_http_server, daemon=True).start()
     send_telegram("Bot işə düşdü və izləməyə başladı.")
     while True:
-        time.sleep(60)
+        time.sleep(50)
 
 
 if __name__ == "__main__":
