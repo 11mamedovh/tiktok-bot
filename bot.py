@@ -47,8 +47,7 @@ MAX_DAILY_REQUESTS = 1440
 START_HOUR = time(8, 0)
 END_HOUR = time(23, 0)
 
-TARGET_SECONDS_LEFT = 50
-WINDOW_SECONDS = 5
+MAX_SECONDS_LEFT = 50
 
 EULER_BASE_URL = os.getenv("EULER_BASE_URL", "https://www.eulerstream.com").rstrip("/")
 
@@ -303,7 +302,7 @@ def rotation_loop():
                     chest_id
                     and chest_id not in sent_ids
                     and isinstance(sec_left, (int, float))
-                    and (TARGET_SECONDS_LEFT - WINDOW_SECONDS) <= sec_left <= TARGET_SECONDS_LEFT
+                    and 0 < sec_left <= MAX_SECONDS_LEFT
                 ):
                     sent_ids.add(chest_id)
                     send_telegram(format_chest_message(username, fallback_url, chest))
@@ -317,4 +316,4 @@ def rotation_loop():
 if __name__ == "__main__":
     start_web_server()
     rotation_loop()
-                
+        
